@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14233b">
+<meta name="description" content="Ứng dụng giải bài tập mật mã học offline: RSA, Hill, Playfair, Vigenere, Caesar.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Giải Mật Mã</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17243a;--muted:#68758a;--blue:#245bd6;--line:#e1e7f0;--green:#087e57}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:linear-gradient(135deg,#14233b,#254e8a);color:white;padding:26px 18px 24px;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:27px}header p{margin:6px 0 0;color:#d7e3f7;font-size:13px}
+main{max-width:720px;margin:0 auto;padding:16px 14px 36px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:16px;margin:0 0 13px;box-shadow:0 3px 14px #1a31500a}
+label{display:block;font-weight:650;font-size:14px;margin:12px 0 6px}
+select,input,textarea{width:100%;border:1px solid #ccd6e4;border-radius:11px;padding:12px;font:inherit;color:var(--ink);background:#fff;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #245bd61a}
+textarea{min-height:78px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.matrix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.matrix input{text-align:center;padding:12px 5px}
+button{border:0;border-radius:12px;padding:14px 16px;font-size:16px;font-weight:750;cursor:pointer}
+.primary{width:100%;background:var(--blue);color:#fff;margin-top:16px}
+.secondary{background:#edf2fa;color:#23436e}
+.hint{color:var(--muted);font-size:12px;margin:7px 0 0}
+.hidden{display:none!important}
+.result{background:#eaf7f1;border:1px solid #b8e3d0;border-radius:14px;padding:15px;margin-top:14px}
+.result h2{font-size:14px;color:var(--green);margin:0 0 6px}
+.answer{font-size:22px;font-weight:800;overflow-wrap:anywhere;white-space:pre-wrap;color:#07583e}
+.error{background:#fff0f0;border:1px solid #f2c4c4;color:#9d2525;padding:12px;border-radius:12px;margin-top:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:8px}
+.section-title{font-size:16px;font-weight:800;margin:0 0 8px}
+@media(min-width:600px){main{padding-top:22px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><h1>Giải Mật Mã</h1><p>RSA · Hill 3×3 · Playfair · Vigenère · Caesar</p></header>
+<main>
+ <section class="card">
+  <div class="section-title">1. Chọn dạng bài</div>
+  <select id="cipher">
+   <option value="rsa">RSA</option><option value="hill">Hill – ma trận 3×3</option>
+   <option value="playfair">Playfair</option><option value="vigenere">Vigenère</option><option value="caesar">Caesar</option>
+  </select>
+  <label>Yêu cầu tính toán</label>
+  <select id="task"></select>
+ </section>
+ <section class="card" id="rsaPanel">
+  <div class="section-title">2. Nhập dữ liệu RSA</div>
+  <div class="grid three">
+   <div><label>p</label><input id="p" inputmode="numeric" placeholder="Ví dụ: 41"></div>
+   <div><label>q</label><input id="q" inputmode="numeric" placeholder="Ví dụ: 43"></div>
+   <div><label>e</label><input id="e" inputmode="numeric" placeholder="Ví dụ: 17"></div>
+   <div><label>φ(n)</label><input id="phi" inputmode="numeric" placeholder="Ví dụ: 1680"></div>
+   <div><label>n</label><input id="n" inputmode="numeric" placeholder="nếu đề cho"></div>
+   <div><label>d</label><input id="d" inputmode="numeric" placeholder="nếu đề cho"></div>
+  </div>
+  <label>Bản rõ / số M</label><input id="rsaM" inputmode="numeric" placeholder="Ví dụ: 88">
+  <label>Bản mã / số C</label><input id="rsaC" inputmode="numeric" placeholder="Nhập khi giải mã">
+  <p class="hint">Chỉ cần điền dữ kiện đề bài cho và chọn đại lượng cần tìm.</p>
+ </section>
+ <section class="card hidden" id="hillPanel">
+  <div class="section-title">2. Ma trận khóa K (3×3)</div>
+  <div class="matrix" id="matrix">
+   <input id="k0" inputmode="numeric" placeholder="K11"><input id="k1" inputmode="numeric" placeholder="K12"><input id="k2" inputmode="numeric" placeholder="K13">
+   <input id="k3" inputmode="numeric" placeholder="K21"><input id="k4" inputmode="numeric" placeholder="K22"><input id="k5" inputmode="numeric" placeholder="K23">
+   <input id="k6" inputmode="numeric" placeholder="K31"><input id="k7" inputmode="numeric" placeholder="K32"><input id="k8" inputmode="numeric" placeholder="K33">
+  </div>
+  <label>Bản rõ / bản mã</label><textarea id="hillText" placeholder="Ví dụ: BHDQTASOS"></textarea>
+  <p class="hint">Quy ước A=0, B=1, …, Z=25; bản rõ được tự thêm X để đủ nhóm 3 ký tự khi mã hóa.</p>
+ </section>
+ <section class="card hidden" id="playfairPanel">
+  <div class="section-title">2. Dữ liệu Playfair</div>
+  <label>Từ khóa</label><input id="pfKey" placeholder="Ví dụ: MONARCHY">
+  <label>Bản rõ / bản mã</label><textarea id="pfText" placeholder="Nhập nội dung chữ"></textarea>
+  <p class="hint">Dùng bảng 5×5, gộp I/J; khi mã hóa tự chèn X giữa chữ trùng cặp và thêm X nếu lẻ.</p>
+ </section>
+ <section class="card hidden" id="vigenerePanel">
+  <div class="section-title">2. Dữ liệu Vigenère</div>
+  <label>Từ khóa</label><input id="vigKey" placeholder="Ví dụ: KEY">
+  <label>Bản rõ / bản mã</label><textarea id="vigText" placeholder="Nhập nội dung chữ"></textarea>
+  <p class="hint">Quy ước A=0, B=1, …, Z=25; bỏ qua dấu cách và ký tự không phải chữ cái.</p>
+ </section>
+ <section class="card hidden" id="caesarPanel">
+  <div class="section-title">2. Dữ liệu Caesar</div>
+  <label>Bản rõ / bản mã</label><textarea id="caesarText" placeholder="Nhập nội dung chữ"></textarea>
+  <label>Khóa dịch chuyển</label><input id="shift" inputmode="numeric" placeholder="Ví dụ: 3">
+ </section>
+ <button class="primary" id="run">CHẠY TÍNH TOÁN</button>
+ <div id="output"></div>
+ <footer>Kết quả chỉ hiển thị đáp án cuối cùng · Có thể sử dụng offline sau khi tải lần đầu.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const configs={
+ rsa:[["Tìm d","d"],["Tìm n","n"],["Tìm φ(n)","phi"],["Tìm khóa công khai","pub"],["Mã hóa","enc"],["Giải mã","dec"]],
+ hill:[["Mã hóa","enc"],["Giải mã","dec"]],
+ playfair:[["Mã hóa","enc"],["Giải mã","dec"]],
+ vigenere:[["Mã hóa","enc"],["Giải mã","dec"]],
+ caesar:[["Mã hóa","enc"],["Giải mã","dec"]]
+};
+function update(){
+ const c=$("cipher").value;
+ $("task").innerHTML=configs[c].map(x=>`<option value="${x[1]}">${x[0]}</option>`).join("");
+ ["rsa","hill","playfair","vigenere","caesar"].forEach(x=>$ (x+"Panel").classList.toggle("hidden",x!==c));
+ $("output").innerHTML="";
+}
+$("cipher").addEventListener("change",update);update();
+const num=id=>{let v=$(id).value.trim();if(v==="")return null;if(!/^-?\d+$/.test(v))throw Error("Dữ liệu "+id+" phải là số nguyên.");return BigInt(v)};
+const mod=(a,m)=>((a%m)+m)%m;
+function egcd(a,b){if(b===0n)return [a,1n,0n];let [g,x,y]=egcd(b,a%b);return [g,y,x-(a/b)*y]}
+function inv(a,m){let [g,x]=egcd(mod(a,m),m);if(g!==1n)throw Error("Không tồn tại nghịch đảo modulo với dữ liệu đã nhập.");return mod(x,m)}
+function powmod(a,e,m){if(e<0n)throw Error("Số mũ không hợp lệ.");let r=1n;a=mod(a,m);while(e){if(e&1n)r=r*a%m;a=a*a%m;e>>=1n}return r}
+function clean(s){return s.toUpperCase().replace(/J/g,"I").replace(/[^A-Z]/g,"")}
+function hillCalc(encrypt){
+ let K=Array.from({length:9},(_,i)=>num("k"+i));if(K.some(x=>x===null))throw Error("Hãy nhập đủ 9 phần tử ma trận K.");
+ let det=K[0]*(K[4]*K[8]-K[5]*K[7])-K[1]*(K[3]*K[8]-K[5]*K[6])+K[2]*(K[3]*K[7]-K[4]*K[6]);
+ let M=26n, A=K.map(x=>mod(x,M));
+ if(!encrypt){
+  let di=inv(det,M);
+  let adj=[
+   A[4]*A[8]-A[5]*A[7], A[2]*A[7]-A[1]*A[8], A[1]*A[5]-A[2]*A[4],
+   A[5]*A[6]-A[3]*A[8], A[0]*A[8]-A[2]*A[6], A[2]*A[3]-A[0]*A[5],
+   A[3]*A[7]-A[4]*A[6], A[1]*A[6]-A[0]*A[7], A[0]*A[4]-A[1]*A[3]
+  ].map(x=>mod(x*di,M));A=adj;
+ }
+ let s=clean($("hillText").value);if(!s)throw Error("Hãy nhập bản rõ hoặc bản mã.");
+ if(encrypt && s.length%3)s+= "X".repeat(3-s.length%3);
+ if(s.length%3)throw Error("Độ dài bản mã phải chia hết cho 3.");
+ let out="";
+ for(let i=0;i<s.length;i+=3){let v=[...s.slice(i,i+3)].map(ch=>BigInt(ch.charCodeAt(0)-65));for(let r=0;r<3;r++){let z=0n;for(let c=0;c<3;c++)z+=A[r*3+c]*v[c];out+=String.fromCharCode(Number(mod(z,26n))+65)}}
+ return out;
+}
+function playfair(encrypt){
+ let key=clean($("pfKey").value),s=clean($("pfText").value);if(!key||!s)throw Error("Hãy nhập từ khóa và văn bản.");
+ let alphabet="ABCDEFGHIKLMNOPQRSTUVWXYZ",arr=[];
+ for(let ch of key+alphabet)if(!arr.includes(ch))arr.push(ch);
+ let pos={};arr.forEach((ch,i)=>pos[ch]=[Math.floor(i/5),i%5]);
+ let text=s;
+ if(encrypt){let t="";for(let i=0;i<text.length;i++){let a=text[i],b=text[i+1];t+=a;if(!b)continue;if(a===b){t+="X";}else{t+=b;i++}}if(t.length%2)t+="X";text=t}
+ if(text.length%2)throw Error("Bản mã Playfair phải có số ký tự chẵn.");
+ let out="";for(let i=0;i<text.length;i+=2){let [r1,c1]=pos[text[i]],[r2,c2]=pos[text[i+1]];if(r1===undefined||r2===undefined)throw Error("Văn bản chứa ký tự không hợp lệ.");
+ if(r1===r2)out+=arr[r1*5+(c1+(encrypt?1:4))%5]+arr[r2*5+(c2+(encrypt?1:4))%5];
+ else if(c1===c2)out+=arr[((r1+(encrypt?1:4))%5)*5+c1]+arr[((r2+(encrypt?1:4))%5)*5+c2];
+ else out+=arr[r1*5+c2]+arr[r2*5+c1]}
+ return out;
+}
+function vig(encrypt){let key=clean($("vigKey").value),s=$("vigText").value.toUpperCase().replace(/[^A-Z]/g,"");if(!key||!s)throw Error("Hãy nhập từ khóa và văn bản.");let out="";for(let i=0;i<s.length;i++){let a=s.charCodeAt(i)-65,b=key.charCodeAt(i%key.length)-65;out+=String.fromCharCode((mod(BigInt(a+(encrypt?b:-b)),26n)|0n)+65)}return out}
+function caesar(encrypt){let s=$("caesarText").value.toUpperCase(),k=num("shift");if(k===null)throw Error("Hãy nhập khóa dịch chuyển.");let n=Number(mod(k,26n))*(encrypt?1:-1);return [...s].map(ch=>ch>="A"&&ch<="Z"?String.fromCharCode((ch.charCodeAt(0)-65+n+26)%26+65):ch).join("")}
+function rsa(){
+ let p=num("p"),q=num("q"),e=num("e"),phi=num("phi"),n=num("n"),d=num("d"),task=$("task").value;
+ if(p!==null&&q!==null){if(p<2n||q<2n)throw Error("p và q phải lớn hơn 1.");if(n===null)n=p*q;if(phi===null)phi=(p-1n)*(q-1n)}
+ if(task==="phi"){if(phi===null)throw Error("Cần nhập p và q để tính φ(n).");return "φ(n) = "+phi}
+ if(task==="n"){if(n===null)throw Error("Cần nhập p và q hoặc n.");return "n = "+n}
+ if(task==="pub"){if(n===null||e===null)throw Error("Cần nhập n và e (hoặc p, q và e).");return "(e, n) = ("+e+", "+n+")"}
+ if(task==="d"){if(e===null||phi===null)throw Error("Cần nhập e và φ(n).");return "d = "+inv(e,phi)}
+ if(task==="enc"){if(n===null||e===null)throw Error("Cần nhập n, e (hoặc p, q, e) và bản rõ M.");let m=num("rsaM");if(m===null)throw Error("Hãy nhập M.");if(m<0n||m>=n)throw Error("M phải thỏa 0 ≤ M < n.");return "C = "+powmod(m,e,n)}
+ if(task==="dec"){if(n===null)throw Error("Cần nhập n (hoặc p, q).");if(d===null){if(e===null||phi===null)throw Error("Cần nhập d hoặc e và φ(n).");d=inv(e,phi)}let c=num("rsaC");if(c===null)throw Error("Hãy nhập C.");return "M = "+powmod(c,d,n)}
+}
+$("run").addEventListener("click",()=>{
+ try{let c=$("cipher").value,t=$("task").value,res;
+ if(c==="rsa")res=rsa();
+ if(c==="hill")res=hillCalc(t==="enc");
+ if(c==="playfair")res=playfair(t==="enc");
+ if(c==="vigenere")res=vig(t==="enc");
+ if(c==="caesar")res=caesar(t==="enc");
+ $("output").innerHTML=`<div class="result"><h2>ĐÁP ÁN CUỐI CÙNG</h2><div class="answer"></div></div>`;$("output").querySelector(".answer").textContent=res;
+ }catch(e){$("output").innerHTML=`<div class="error"></div>`;$("output").querySelector(".error").textContent=e.message}
+});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body></html>

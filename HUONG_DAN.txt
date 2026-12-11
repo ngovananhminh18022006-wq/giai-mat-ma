@@ -1,0 +1,18 @@
+ỨNG DỤNG GIẢI MẬT MÃ - HƯỚNG DẪN ĐƯA LÊN GITHUB PAGES
+
+1. Giải nén toàn bộ ZIP.
+2. Tạo repository Public trên GitHub.
+3. Tải TẤT CẢ file bên trong thư mục này lên thư mục gốc (root) của repository, không tải file ZIP.
+4. Vào Settings > Pages.
+5. Build and deployment: Deploy from a branch; Branch: main; Folder: /(root); Save.
+6. Đợi GitHub tạo địa chỉ Your site is live at...
+7. Mở địa chỉ đó bằng Safari trên iPhone > Chia sẻ > Thêm vào màn hình chính.
+8. Mở ứng dụng một lần khi có mạng để tải cache; sau đó có thể dùng offline.
+
+Quy ước:
+- RSA: p, q, e, φ(n), n, d; hỗ trợ tìm d/n/φ(n)/khóa công khai, mã hóa và giải mã.
+- Hill: ma trận khóa 3x3, A=0..Z=25, modulo 26; bản rõ được đệm X khi cần đủ nhóm 3.
+- Playfair: bảng 5x5, gộp I/J, đệm X khi mã hóa.
+- Vigenère: A=0..Z=25.
+- Caesar: khóa dịch chuyển modulo 26.
+- Ứng dụng chỉ hiển thị đáp án cuối cùng.
